@@ -8,8 +8,11 @@
 import Foundation
 import UIKit
 final class HabitDetailViewController:UIViewController{
+    var onTitleUpdated: ((String) -> Void)?
+
     private let statusLabel:UILabel = {
         let label=UILabel()
+
         label.translatesAutoresizingMaskIntoConstraints = false
            label.font = .systemFont(ofSize: 18, weight: .semibold)
            return label
@@ -47,7 +50,28 @@ final class HabitDetailViewController:UIViewController{
             createdAtLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             createdAtLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
         ])
+        navigationItem.rightBarButtonItem=UIBarButtonItem(
+            title: "Edit Habit", style: .plain, target: self, action: #selector(didTapEdit))
+    
 
+    }
+    @objc private func didTapEdit(){
+        let alert=UIAlertController(title: "Edit Habit", message: "Update title", preferredStyle: .alert)
+        alert.addTextField{ textField in
+            textField.text=self.habit.title //suanda mevcut alısknalıgın ici neyse onu ver
+        }
+        let saveAction=UIAlertAction(title: "Save", style: .default){ [weak self] _ in //weak self hafızada selfi güclü tutmasın
+            guard let self else{return} // weak dendiği için self optional Bellek yönetimi için güvenlik kapısı
+            let newTitle=alert.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !newTitle.isEmpty else { return }
+            self.onTitleUpdated?(newTitle)
+            self.navigationController?.popViewController(animated: true)
+            
+        }
+        alert.addAction(saveAction) // Kaydet butonunu pencereye ekle
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel)) // Vazgeç butonunu ekle
+        present(alert, animated: true) // bu hazırladığın pencereyi ekranda göster
+ 
     }
     private func formattedDate(_ date: Date) -> String {
         let formatter = DateFormatter()

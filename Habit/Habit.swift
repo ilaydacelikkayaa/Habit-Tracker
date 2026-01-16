@@ -6,10 +6,10 @@
 //
 
 import Foundation
-
-struct Habit{
+//uygulamamda hangi veri gezecek
+struct Habit:Codable{ //jsona cevirdim saklamak icin
     let id:UUID
-    let title: String
+    var title: String
     var isCompleted: Bool
     let createdAt: Date //bu alışkanlığı ne zaman eklemiştim
     
